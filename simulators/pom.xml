@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.banking.clearing</groupId>
+        <artifactId>banking-interbank-clearing-system</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>simulators</artifactId>
+    <name>Simulators</name>
+    <description>央行、商业银行、银联、网联与 CIPS 模拟器及演示场景。</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>platform-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>bank-directory</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>ledger-engine</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>payment-routing-engine</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>intra-bank-transfer</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>inter-branch-accounting</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>clearing-engine</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>settlement-account</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>settlement-engine</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>liquidity-management</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>reconciliation-engine</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>interbank-transfer</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.banking.clearing</groupId>
+            <artifactId>cross-border-transfer</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.8.0</version>
+                <configuration>
+                    <mainClass>com.banking.clearing.simulator.DemoApplication</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
