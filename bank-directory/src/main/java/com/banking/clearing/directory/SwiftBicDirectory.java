@@ -1,5 +1,6 @@
 package com.banking.clearing.directory;
 
+import com.banking.clearing.common.config.ClearingConfig;
 import com.banking.clearing.common.error.DuplicateTransactionException;
 import com.banking.clearing.common.error.NotFoundException;
 import com.banking.clearing.common.id.BankId;
@@ -12,14 +13,18 @@ public final class SwiftBicDirectory {
 
     private final Map<String, BankId> bankByBic = new LinkedHashMap<>();
 
+    /** 从 classpath 默认配置装配。 */
     public static SwiftBicDirectory withDefaultBics() {
+        return from(ClearingConfig.load());
+    }
+
+    /** 按机构目录中配置了 BIC 的银行装配，BIC 与银行一一对应。 */
+    public static SwiftBicDirectory from(ClearingConfig config) {
         SwiftBicDirectory directory = new SwiftBicDirectory();
-        directory.register(new SwiftBic("ICBKCNBJ"), BankId.of("ICBC"));
-        directory.register(new SwiftBic("ABOCCNBJ"), BankId.of("ABC"));
-        directory.register(new SwiftBic("BKCHCNBJ"), BankId.of("BOC"));
-        directory.register(new SwiftBic("PCBCCNBJ"), BankId.of("CCB"));
-        directory.register(new SwiftBic("COMMCNSH"), BankId.of("BOCOM"));
-        directory.register(new SwiftBic("CMBCCNBS"), BankId.of("CMB"));
+        for (String code : config.list("bank.codes")) {
+            config.find("bank." + code + ".bic").ifPresent(bic ->
+                    directory.register(new SwiftBic(bic), BankId.of(code)));
+        }
         return directory;
     }
 

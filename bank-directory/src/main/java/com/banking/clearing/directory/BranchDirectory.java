@@ -1,5 +1,6 @@
 package com.banking.clearing.directory;
 
+import com.banking.clearing.common.config.ClearingConfig;
 import com.banking.clearing.common.error.DuplicateTransactionException;
 import com.banking.clearing.common.error.NotFoundException;
 import com.banking.clearing.common.id.BankId;
@@ -14,26 +15,23 @@ public final class BranchDirectory {
 
     private final Map<BranchId, Branch> branches = new LinkedHashMap<>();
 
+    /** 从 classpath 默认配置装配。 */
     public static BranchDirectory withDefaultBranches() {
+        return from(ClearingConfig.load());
+    }
+
+    /** 按配置中的 {@code branch.codes} 与 {@code branch.<id>.*} 装配。 */
+    public static BranchDirectory from(ClearingConfig config) {
         BranchDirectory directory = new BranchDirectory();
-        directory.register(new Branch(
-                BranchId.of("ICBC-BJ-001"), BankId.of("ICBC"), "工商银行北京分行",
-                new CnapsCode("102100000001"), new SwiftBic("ICBKCNBJ")));
-        directory.register(new Branch(
-                BranchId.of("ICBC-SH-001"), BankId.of("ICBC"), "工商银行上海分行",
-                new CnapsCode("102200000001"), new SwiftBic("ICBKCNBJ")));
-        directory.register(new Branch(
-                BranchId.of("CCB-BJ-001"), BankId.of("CCB"), "建设银行北京分行",
-                new CnapsCode("105100000001"), new SwiftBic("PCBCCNBJ")));
-        directory.register(new Branch(
-                BranchId.of("CCB-SH-001"), BankId.of("CCB"), "建设银行上海分行",
-                new CnapsCode("105200000001"), new SwiftBic("PCBCCNBJ")));
-        directory.register(new Branch(
-                BranchId.of("BOC-BJ-001"), BankId.of("BOC"), "中国银行北京分行",
-                new CnapsCode("104100000001"), new SwiftBic("BKCHCNBJ")));
-        directory.register(new Branch(
-                BranchId.of("ABC-BJ-001"), BankId.of("ABC"), "农业银行北京分行",
-                new CnapsCode("103100000001"), new SwiftBic("ABOCCNBJ")));
+        for (String id : config.list("branch.codes")) {
+            String prefix = "branch." + id + ".";
+            directory.register(new Branch(
+                    BranchId.of(id),
+                    BankId.of(config.require(prefix + "bank")),
+                    config.require(prefix + "name"),
+                    new CnapsCode(config.require(prefix + "cnaps")),
+                    new SwiftBic(config.require(prefix + "bic"))));
+        }
         return directory;
     }
 

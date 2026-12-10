@@ -48,6 +48,36 @@ mvn -B -q -DskipTests install
 > `An exception occurred while executing the Java class. com.banking.clearing.simulator.DemoApplication`。
 > 正确做法是"先 `install`，再只用 `-pl simulators`"，见下节。
 
+### 2.1 配置文件
+
+机构、支行、BIN、清算账户、演示账户、金额、批次与 9 笔清分指令都不再写死在 Java 里，
+统一从 `clearing.properties` 读取，默认文件为
+`platform-common/src/main/resources/clearing.properties`（UTF-8）。
+
+加载顺序：
+
+1. 系统属性 `-Dclearing.config=<文件路径>` 指定的外部文件；
+2. 否则使用 classpath 上的默认文件。
+
+```bash
+mvn -B -q -pl simulators exec:java "-Dclearing.config=D:/clearing/config/clearing.properties"
+```
+
+常用键：
+
+| 键 | 说明 |
+| --- | --- |
+| `bank.codes` / `bank.<code>.*` | 机构目录：全称、简称、CNAPS 类别、BIC |
+| `bin.prefixes` / `bin.<prefix>.*` | 卡 BIN、发卡行、卡类型、国家 |
+| `cnaps.codes` | CNAPS 联行号 |
+| `branch.codes` / `branch.<id>.*` | 支行目录：所属银行、名称、CNAPS、BIC |
+| `simulation.banks` / `simulation.bank.<code>.*` | 演示清算账户的所属支行与初始流动性 |
+| `simulation.rtgsThreshold` | `SimulationContext.create()` 的默认 RTGS 阈值 |
+| `demo.*` | 演示账户、交易、批次与清分指令 |
+
+键缺失或金额/整数格式非法时启动即抛 `ConfigurationException`，异常信息包含键名与配置来源，不会静默回退到默认值。
+完整键表见[详细设计](detailed-design.md)第 14 节。
+
 ---
 
 ## 3. 启动方式
@@ -141,7 +171,7 @@ Get-Content logs\clearing-demo.log -Tail 20 -Wait
 ### 4.2 实测输出（节选，时间戳与 traceId 每次不同）
 
 ```text
-2026-12-10 12:03:57.105 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - clearing demo started
+2026-12-10 12:03:57.105 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - clearing demo started, config=classpath:clearing.properties
 2026-12-10 12:03:57.137 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - intra-bank transfer settled: transactionId=DEMO-INTRA-1, from=ICBC-BJ-ALICE, to=ICBC-SH-BOB, amount=1000.00 CNY, fromBalance=99000.00 CNY, toBalance=51000.00 CNY
 2026-12-10 12:03:57.149 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - interbank payment settled: transactionId=DEMO-RTGS-1, channel=INTERBANK_RTGS, status=SETTLED, amount=10000.00 CNY, sourceBank=ICBC, targetBank=CCB, settlementId=SI-RTGS-DEMO-RTGS-1
 2026-12-10 12:03:57.149 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - central bank settlement accounts: ICBC=990000.00 CNY, CCB=2010000.00 CNY
@@ -196,7 +226,7 @@ findstr /C:"multilateral clearing" /C:"settlement instruction" /C:"interbank pay
 
 ## 5. 验证更多清分场景
 
-- **改数据**：直接改 `DemoApplication` 里 9 条 `instruction("P1", "ICBC", "CCB", "30.00")` 的银行与金额，重跑对比 `transfers` / `saved` 是否随之变化。
+- **改数据**：改 `clearing.properties` 里的 `demo.instruction.P1.*`（机构与金额）、`demo.accounts` 或 `simulation.bank.*.liquidity`，重跑对比 `settlementTransfers` / `savedTransfers` 是否随之变化；建议复制一份配置用 `-Dclearing.config` 指向它，避免改动默认值。
 - **换算法结果**：`ClearingEngine` 同时提供 `calculateBilateral(...)`（双边）和 `clearMultilateral(...)`（多边），可自行用 `LOG.info` 输出对比。
 - **含结算与对账的完整链路**：跑 `ClearingSettlementReconciliationIntegrationTest`，它把 2 笔划拨真正落到清算账户（ICBC 999920 / CCB 2000055 / BOC 2000025），并验证 1 笔金额不符、1 笔缺失。
 - 演示环境是**纯内存**的：进程退出后账户余额、批次全部清空，重复运行结果一致，不需要清理数据库。
@@ -427,3 +457,5 @@ public final class ClearingHttpServer {
 ```
 
 该代码不引入任何新依赖：`com.sun.net.httpserver` 属于 JDK 模块 `jdk.httpserver`，`log4j-api` / `log4j-core` 已在 `simulators/pom.xml` 中声明；日志同样受 `log4j2.xml` 的滚动与清理策略约束。`traceId` 取请求的 `batchId`，便于按批次检索整条清分链路。
+
+> 为突出 HTTP 装配，示例里 3 笔指令仍内联；正式接入时应像 `DemoApplication` 一样从 `clearing.properties` 读取（`demo.instruction.*` 或独立业务配置），不要把报文数据写进 Controller。

@@ -43,6 +43,9 @@ mvn -B -q -pl simulators exec:java
 演示程序会输出行内转账、支行往来头寸、跨行 RTGS 结算、9 笔支付轧差为 2 笔划拨等结果；
 日志同时写入控制台和 `logs/clearing-demo.log`（按日期、序号滚动），核对方法见
 [启动与清分验证](docs/run-and-verify-clearing.md)。
+机构、支行、账户、金额与清分指令来自
+[`clearing.properties`](platform-common/src/main/resources/clearing.properties)，
+可用 `-Dclearing.config=<文件路径>` 覆盖。
 
 ---
 
@@ -163,6 +166,7 @@ clearing-engine + settlement-account + platform-common
 | 流动性 | 可用余额 = 余额 - 冻结准备金 |
 | 一致性 | 本地事务 + 补偿分录 + 双向对账，详见一致性文档 |
 | 日志 | Log4j2，控制台 + 按日期/序号滚动的文件，MDC traceId 关联业务批次 |
+| 配置 | 业务数据外置到 `clearing.properties`，启动即校验，`-Dclearing.config` 可覆盖 |
 | 测试 | JUnit 5，单元测试与跨模块集成测试 |
 
 ---

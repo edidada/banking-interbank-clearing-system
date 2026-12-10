@@ -490,13 +490,26 @@ SettlementAccountBook
 
 ## 14. 配置项
 
-| 配置 | 当前值 | 说明 |
+业务数据统一放在 `platform-common/src/main/resources/clearing.properties`（UTF-8），
+可用 `-Dclearing.config=<文件路径>` 指向外部文件覆盖。加载顺序为外部文件优先、classpath 默认文件兜底；
+键缺失或格式非法时抛 `ConfigurationException`，异常信息包含键名与配置来源。
+
+| 配置键 | 当前值 | 说明 |
 | --- | --- | --- |
+| `bank.codes` / `bank.<code>.*` | 7 家机构 | 全称、简称、CNAPS 类别、BIC |
+| `bin.prefixes` / `bin.<prefix>.*` | 6 个 BIN | 发卡行、卡类型、国家 |
+| `cnaps.codes` | 8 个联行号 | CNAPS 目录 |
+| `branch.codes` / `branch.<id>.*` | 6 家支行 | 所属银行、名称、CNAPS、BIC |
+| `simulation.banks` / `simulation.bank.<code>.*` | ICBC/CCB/BOC/ABC | 清算账户所属支行与初始流动性 |
+| `simulation.rtgsThreshold` | 1,000,000.00 CNY | `SimulationContext.create()` 默认阈值 |
+| `demo.*` | 见配置文件 | 演示账户、金额、交易号、批次与 9 笔清分指令 |
 | 默认币种 | CNY | `Money.CNY` |
-| RTGS 阈值 | 1,000,000.00 CNY | 构造 `PaymentRoutingEngine` 可覆盖 |
 | 金额精度 | 2 位 | `Money.SCALE` |
 | DNS 批次币种 | 单币种 | `MultilateralNettingEngine` 校验 |
 | 清算账户冻结 | 无自动规则 | 由 `SettlementAccount.reserve` 触发 |
+
+账务标识前缀（`CB-DUE-FROM:`、`OPENING-EQUITY:`、`SI-RTGS-`、`IB-DUE-TO` 等）属于账务约定，
+多个模块必须一致，保留在代码常量中，不做配置化。
 
 ---
 

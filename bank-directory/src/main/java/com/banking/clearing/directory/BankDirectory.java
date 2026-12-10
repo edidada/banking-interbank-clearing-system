@@ -1,5 +1,6 @@
 package com.banking.clearing.directory;
 
+import com.banking.clearing.common.config.ClearingConfig;
 import com.banking.clearing.common.error.DuplicateTransactionException;
 import com.banking.clearing.common.error.NotFoundException;
 import com.banking.clearing.common.id.BankId;
@@ -14,15 +15,22 @@ public final class BankDirectory {
 
     private final Map<BankId, Bank> banks = new LinkedHashMap<>();
 
+    /** 从 classpath 默认配置装配。 */
     public static BankDirectory withDefaultBanks() {
+        return from(ClearingConfig.load());
+    }
+
+    /** 按配置中的 {@code bank.codes} 与 {@code bank.<code>.*} 装配。 */
+    public static BankDirectory from(ClearingConfig config) {
         BankDirectory directory = new BankDirectory();
-        directory.register(new Bank(BankId.of("ICBC"), "中国工商银行", "工商银行", "102", "ICBKCNBJ"));
-        directory.register(new Bank(BankId.of("ABC"), "中国农业银行", "农业银行", "103", "ABOCCNBJ"));
-        directory.register(new Bank(BankId.of("BOC"), "中国银行", "中国银行", "104", "BKCHCNBJ"));
-        directory.register(new Bank(BankId.of("CCB"), "中国建设银行", "建设银行", "105", "PCBCCNBJ"));
-        directory.register(new Bank(BankId.of("BOCOM"), "交通银行", "交通银行", "301", "COMMCNSH"));
-        directory.register(new Bank(BankId.of("CMB"), "招商银行", "招商银行", "308", "CMBCCNBS"));
-        directory.register(new Bank(BankId.of("PBOC"), "中国人民银行", "人民银行", "001", "PBOCCNBJ"));
+        for (String code : config.list("bank.codes")) {
+            String prefix = "bank." + code + ".";
+            directory.register(new Bank(BankId.of(code),
+                    config.require(prefix + "name"),
+                    config.require(prefix + "shortName"),
+                    config.require(prefix + "cnapsCategory"),
+                    config.get(prefix + "bic", null)));
+        }
         return directory;
     }
 

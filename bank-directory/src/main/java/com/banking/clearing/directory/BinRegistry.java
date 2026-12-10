@@ -1,10 +1,13 @@
 package com.banking.clearing.directory;
 
+import com.banking.clearing.common.config.ClearingConfig;
+import com.banking.clearing.common.error.ConfigurationException;
 import com.banking.clearing.common.error.DuplicateTransactionException;
 import com.banking.clearing.common.id.BankId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -14,15 +17,32 @@ public final class BinRegistry {
 
     private final List<BinEntry> entries = new ArrayList<>();
 
+    /** 从 classpath 默认配置装配。 */
     public static BinRegistry withDefaultBins() {
+        return from(ClearingConfig.load());
+    }
+
+    /** 按配置中的 {@code bin.prefixes} 与 {@code bin.<prefix>.*} 装配。 */
+    public static BinRegistry from(ClearingConfig config) {
         BinRegistry registry = new BinRegistry();
-        registry.register(BinEntry.exact("622202", BankId.of("ICBC"), CardType.DEBIT));
-        registry.register(BinEntry.exact("622848", BankId.of("ABC"), CardType.DEBIT));
-        registry.register(BinEntry.exact("621661", BankId.of("BOC"), CardType.CREDIT));
-        registry.register(BinEntry.exact("622700", BankId.of("CCB"), CardType.DEBIT));
-        registry.register(BinEntry.exact("622260", BankId.of("BOCOM"), CardType.DEBIT));
-        registry.register(BinEntry.exact("622588", BankId.of("CMB"), CardType.DEBIT));
+        for (String prefix : config.list("bin.prefixes")) {
+            String key = "bin." + prefix + ".";
+            registry.register(new BinEntry(prefix, config.get(key + "rangeTo", prefix),
+                    BankId.of(config.require(key + "issuer")),
+                    cardType(config, key + "cardType"),
+                    config.get(key + "country", "CN")));
+        }
         return registry;
+    }
+
+    private static CardType cardType(ClearingConfig config, String key) {
+        String raw = config.require(key);
+        try {
+            return CardType.valueOf(raw.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new ConfigurationException(
+                    "config key '" + key + "' is not a valid card type: '" + raw + "'", exception);
+        }
     }
 
     public synchronized void register(BinEntry entry) {

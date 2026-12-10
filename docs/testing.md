@@ -29,12 +29,13 @@
 └─────────────────────────────────────────────┘
 ```
 
-当前共 **47** 个 JUnit 5 测试方法，全部随 `mvn test` / `mvn verify` 执行。
+当前共 **53** 个 JUnit 5 测试方法，全部随 `mvn test` / `mvn verify` 执行。
 
 | 模块 | 测试类 | 覆盖点 |
 | --- | --- | --- |
 | `platform-common` | `MoneyTest` | 精度、币种、负数净头寸 |
-| `bank-directory` | `BankDirectoryTest` | BIN 最长匹配、CNAPS、BIC、支行 |
+| `platform-common` | `ClearingConfigTest` | UTF-8 读取、缺失键报错、外部文件覆盖、非法金额 |
+| `bank-directory` | `BankDirectoryTest` | BIN 最长匹配、CNAPS、BIC、支行、按配置装配 |
 | `ledger-engine` | `InMemoryLedgerTest` | 借贷平衡、幂等、余额不足、透支 |
 | `payment-routing-engine` | `PaymentRoutingEngineTest` | 行内、RTGS、DNS、卡、跨境 |
 | `intra-bank-transfer` | `IntraBankTransferServiceTest` | 行内转账、跨行拒绝 |
@@ -46,6 +47,7 @@
 | `reconciliation-engine` | `ReconciliationServiceTest` | 匹配、缺失、金额不一致 |
 | `interbank-transfer` | `InterbankTransferServiceTest` | RTGS、DNS、同银行拒绝 |
 | `cross-border-transfer` | `CrossBorderTransferServiceTest` | CIPS、SWIFT |
+| `simulators` | `SimulationContextTest` | 按配置装配目录、支行与清算账户 |
 | `integration-tests` | `*IntegrationTest` | 端到端 5 个场景 |
 
 ---
@@ -160,7 +162,7 @@ assertFalse(report.balanced());
 - run: mvn -B -ntp verify
 ```
 
-CI 通过标准：所有模块编译成功、47 个测试全部通过、构建退出码为 0。
+CI 通过标准：所有模块编译成功、53 个测试全部通过、构建退出码为 0。
 
 ---
 
@@ -172,3 +174,4 @@ CI 通过标准：所有模块编译成功、47 个测试全部通过、构建�
 - 增加故障注入测试（见 [chaos-tests](../chaos-tests/README.md)）。
 - 增加性能基准（见 [benchmark](../benchmark/README.md)）。
 - 增加 Testcontainers + 数据库集成测试。
+

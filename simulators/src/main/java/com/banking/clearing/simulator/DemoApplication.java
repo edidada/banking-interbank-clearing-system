@@ -1,5 +1,7 @@
 package com.banking.clearing.simulator;
 
+import com.banking.clearing.common.config.ClearingConfig;
+import com.banking.clearing.common.error.ConfigurationException;
 import com.banking.clearing.common.id.AccountId;
 import com.banking.clearing.common.id.BankId;
 import com.banking.clearing.common.id.BranchId;
@@ -13,7 +15,10 @@ import com.banking.clearing.interbranch.BranchPosition;
 import com.banking.clearing.interbranch.InterBranchTransferCommand;
 import com.banking.clearing.intrabank.TransferCommand;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
@@ -23,7 +28,8 @@ import org.apache.logging.log4j.ThreadContext;
  *
  * <p>运行：{@code mvn -q -pl simulators exec:java} 或通过 IDE 启动。</p>
  *
- * <p>日志输出到控制台与 {@code logs/clearing-demo.log}，滚动规则见
+ * <p>账户、机构、金额、批次与清分指令全部来自 {@code clearing.properties}，
+ * 可用 {@code -Dclearing.config=<文件路径>} 覆盖；日志滚动规则见
  * {@code simulators/src/main/resources/log4j2.xml}。</p>
  */
 public final class DemoApplication {
@@ -37,8 +43,9 @@ public final class DemoApplication {
         ThreadContext.put("traceId", "demo-" + Long.toHexString(System.currentTimeMillis()));
         long startedAt = System.nanoTime();
         try {
-            LOG.info("clearing demo started");
-            runDemo();
+            ClearingConfig config = ClearingConfig.load();
+            LOG.info("clearing demo started, config={}", config.source());
+            runDemo(config);
             LOG.info("clearing demo finished, elapsedMs={}",
                     (System.nanoTime() - startedAt) / 1_000_000);
         } catch (RuntimeException e) {
@@ -50,58 +57,58 @@ public final class DemoApplication {
         }
     }
 
-    private static void runDemo() {
-        SimulationContext context = SimulationContext.create(Money.cny("5000.00"));
-        AccountId icbcBeijing = AccountId.of("ICBC-BJ-ALICE");
-        AccountId icbcShanghai = AccountId.of("ICBC-SH-BOB");
-        AccountId ccbBeijing = AccountId.of("CCB-BJ-CAROL");
+    private static void runDemo(ClearingConfig config) {
+        SimulationContext context = SimulationContext.create(config,
+                config.money("demo.rtgsThreshold"));
+        Map<String, AccountId> accounts = openAccounts(context, config);
 
-        context.openCustomerAccount(icbcBeijing.value(), BankId.of("ICBC"),
-                BranchId.of("ICBC-BJ-001"), Money.cny("100000.00"));
-        context.openCustomerAccount(icbcShanghai.value(), BankId.of("ICBC"),
-                BranchId.of("ICBC-SH-001"), Money.cny("50000.00"));
-        context.openCustomerAccount(ccbBeijing.value(), BankId.of("CCB"),
-                BranchId.of("CCB-BJ-001"), Money.cny("50000.00"));
-
+        TransactionId intraTransaction = TransactionId.of(
+                config.require("demo.intra.transactionId"));
+        AccountId intraFrom = account(accounts, config.require("demo.intra.from"));
+        AccountId intraTo = account(accounts, config.require("demo.intra.to"));
+        Money intraAmount = config.money("demo.intra.amount");
         context.intraBankTransferService().transfer(new TransferCommand(
-                TransactionId.of("DEMO-INTRA-1"), icbcBeijing, icbcShanghai,
-                Money.cny("1000.00"), "same bank, same/different branch"));
+                intraTransaction, intraFrom, intraTo, intraAmount,
+                config.require("demo.intra.narrative")));
         LOG.info("intra-bank transfer settled: transactionId={}, from={}, to={}, amount={}, "
                         + "fromBalance={}, toBalance={}",
-                TransactionId.of("DEMO-INTRA-1"), icbcBeijing, icbcShanghai, Money.cny("1000.00"),
-                context.ledger().balance(icbcBeijing), context.ledger().balance(icbcShanghai));
+                intraTransaction, intraFrom, intraTo, intraAmount,
+                context.ledger().balance(intraFrom), context.ledger().balance(intraTo));
 
+        TransactionId interBranchTransaction = TransactionId.of(
+                config.require("demo.interBranch.transactionId"));
+        String interBranchFromName = config.require("demo.interBranch.from");
+        AccountId interBranchFrom = account(accounts, interBranchFromName);
+        AccountId interBranchTo = account(accounts, config.require("demo.interBranch.to"));
+        Money interBranchAmount = config.money("demo.interBranch.amount");
         context.interBranchAccountingService().transfer(new InterBranchTransferCommand(
-                TransactionId.of("DEMO-IB-1"), icbcBeijing, icbcShanghai,
-                Money.cny("500.00"), "inter-branch transfer"));
-        BranchPosition position = context.interBranchAccountingService()
-                .position(BranchId.of("ICBC-BJ-001"));
+                interBranchTransaction, interBranchFrom, interBranchTo, interBranchAmount,
+                config.require("demo.interBranch.narrative")));
+        BranchId positionBranch = BranchId.of(
+                config.require("demo.account." + interBranchFromName + ".branch"));
+        BranchPosition position = context.interBranchAccountingService().position(positionBranch);
         LOG.info("inter-branch transfer settled: transactionId={}, branch={}, dueFrom={}, "
                         + "dueTo={}, netPosition={}",
-                TransactionId.of("DEMO-IB-1"), position.branch(), position.dueFrom(),
+                interBranchTransaction, position.branch(), position.dueFrom(),
                 position.dueTo(), position.netPosition());
 
+        TransactionId rtgsTransaction = TransactionId.of(config.require("demo.rtgs.transactionId"));
+        AccountId rtgsFrom = account(accounts, config.require("demo.rtgs.from"));
+        AccountId rtgsTo = account(accounts, config.require("demo.rtgs.to"));
         InterbankPaymentReceipt receipt = context.interbankTransferService().pay(
-                InterbankPaymentCommand.of(TransactionId.of("DEMO-RTGS-1"), icbcBeijing,
-                        ccbBeijing, Money.cny("10000.00")));
+                InterbankPaymentCommand.of(rtgsTransaction, rtgsFrom, rtgsTo,
+                        config.money("demo.rtgs.amount")));
         LOG.info("interbank payment settled: transactionId={}, channel={}, status={}, amount={}, "
                         + "sourceBank={}, targetBank={}, settlementId={}",
                 receipt.transactionId(), receipt.channel(), receipt.status(), receipt.amount(),
                 receipt.sourceBank(), receipt.targetBank(), receipt.settlementId());
-        LOG.info("central bank settlement accounts: ICBC={}, CCB={}",
-                context.settlementAccountBook().balance(BankId.of("ICBC")),
-                context.settlementAccountBook().balance(BankId.of("CCB")));
+        LOG.info("central bank settlement accounts: {}", config.list("demo.balanceBanks").stream()
+                .map(code -> code + "=" + context.settlementAccountBook().balance(BankId.of(code)))
+                .collect(java.util.stream.Collectors.joining(", ")));
 
-        ClearingResult result = context.clearingEngine().clearMultilateral("DEMO-NET-1", List.of(
-                instruction("P1", "ICBC", "CCB", "30.00"),
-                instruction("P2", "ICBC", "BOC", "20.00"),
-                instruction("P3", "ICBC", "CCB", "25.00"),
-                instruction("P4", "CCB", "BOC", "10.00"),
-                instruction("P5", "BOC", "ICBC", "5.00"),
-                instruction("P6", "ICBC", "BOC", "15.00"),
-                instruction("P7", "CCB", "ICBC", "10.00"),
-                instruction("P8", "BOC", "CCB", "20.00"),
-                instruction("P9", "ICBC", "BOC", "5.00")));
+        String batchId = config.require("demo.batchId");
+        ClearingResult result = context.clearingEngine().clearMultilateral(batchId,
+                instructions(config));
         LOG.info("multilateral clearing completed: batchId={}, grossAmount={}, instructions={}, "
                         + "settlementTransfers={}, savedTransfers={}",
                 result.batchId(), result.grossAmount(), result.instructionCount(),
@@ -112,9 +119,42 @@ public final class DemoApplication {
                 instruction.creditorBank(), instruction.amount()));
     }
 
-    private static ClearingInstruction instruction(String id, String debtor, String creditor,
-                                                   String amount) {
-        return new ClearingInstruction(id, BankId.of(debtor), BankId.of(creditor),
-                Money.cny(amount), "DEMO-" + id, LocalDate.now());
+    private static Map<String, AccountId> openAccounts(SimulationContext context,
+                                                       ClearingConfig config) {
+        Map<String, AccountId> accounts = new LinkedHashMap<>();
+        for (String name : config.list("demo.accounts")) {
+            String prefix = "demo.account." + name + ".";
+            AccountId accountId = AccountId.of(config.require(prefix + "id"));
+            context.openCustomerAccount(accountId.value(),
+                    BankId.of(config.require(prefix + "bank")),
+                    BranchId.of(config.require(prefix + "branch")),
+                    config.money(prefix + "openingBalance"));
+            accounts.put(name, accountId);
+        }
+        return accounts;
+    }
+
+    private static List<ClearingInstruction> instructions(ClearingConfig config) {
+        List<ClearingInstruction> instructions = new ArrayList<>();
+        String referencePrefix = config.require("demo.referencePrefix");
+        for (String id : config.list("demo.instructions")) {
+            String prefix = "demo.instruction." + id + ".";
+            instructions.add(new ClearingInstruction(id,
+                    BankId.of(config.require(prefix + "debtor")),
+                    BankId.of(config.require(prefix + "creditor")),
+                    config.money(prefix + "amount"),
+                    referencePrefix + id,
+                    LocalDate.now()));
+        }
+        return instructions;
+    }
+
+    private static AccountId account(Map<String, AccountId> accounts, String name) {
+        AccountId accountId = accounts.get(name);
+        if (accountId == null) {
+            throw new ConfigurationException(
+                    "demo account '" + name + "' is referenced but not listed in demo.accounts");
+        }
+        return accountId;
     }
 }

@@ -1,6 +1,7 @@
 package com.banking.clearing.simulator;
 
 import com.banking.clearing.common.account.AccountType;
+import com.banking.clearing.common.config.ClearingConfig;
 import com.banking.clearing.common.id.AccountId;
 import com.banking.clearing.common.id.BankId;
 import com.banking.clearing.common.id.BranchId;
@@ -74,26 +75,33 @@ public final class SimulationContext {
     }
 
     public static SimulationContext create() {
-        return create(PaymentRoutingEngine.DEFAULT_RTGS_THRESHOLD);
+        ClearingConfig config = ClearingConfig.load();
+        return create(config, config.money("simulation.rtgsThreshold"));
     }
 
     public static SimulationContext create(Money rtgsThreshold) {
-        BankDirectory banks = BankDirectory.withDefaultBanks();
-        BinRegistry bins = BinRegistry.withDefaultBins();
-        CnapsDirectory cnaps = CnapsDirectory.withDefaultCodes();
-        SwiftBicDirectory swift = SwiftBicDirectory.withDefaultBics();
-        BranchDirectory branches = BranchDirectory.withDefaultBranches();
+        return create(ClearingConfig.load(), rtgsThreshold);
+    }
+
+    public static SimulationContext create(ClearingConfig config) {
+        return create(config, config.money("simulation.rtgsThreshold"));
+    }
+
+    public static SimulationContext create(ClearingConfig config, Money rtgsThreshold) {
+        BankDirectory banks = BankDirectory.from(config);
+        BinRegistry bins = BinRegistry.from(config);
+        CnapsDirectory cnaps = CnapsDirectory.from(config);
+        SwiftBicDirectory swift = SwiftBicDirectory.from(config);
+        BranchDirectory branches = BranchDirectory.from(config);
         InMemoryLedger ledger = new InMemoryLedger();
         SettlementAccountBook settlement = new SettlementAccountBook();
 
-        openBank(ledger, settlement, BankId.of("ICBC"), BranchId.of("ICBC-BJ-001"),
-                Money.cny("1000000.00"));
-        openBank(ledger, settlement, BankId.of("CCB"), BranchId.of("CCB-BJ-001"),
-                Money.cny("2000000.00"));
-        openBank(ledger, settlement, BankId.of("BOC"), BranchId.of("BOC-BJ-001"),
-                Money.cny("2000000.00"));
-        openBank(ledger, settlement, BankId.of("ABC"), BranchId.of("ABC-BJ-001"),
-                Money.cny("1500000.00"));
+        for (String code : config.list("simulation.banks")) {
+            String prefix = "simulation.bank." + code + ".";
+            openBank(ledger, settlement, BankId.of(code),
+                    BranchId.of(config.require(prefix + "branch")),
+                    config.money(prefix + "liquidity"));
+        }
 
         PaymentRoutingEngine routing = new PaymentRoutingEngine(banks, bins, swift, rtgsThreshold);
         return new SimulationContext(routing, banks, bins, cnaps, swift, branches, ledger, settlement);

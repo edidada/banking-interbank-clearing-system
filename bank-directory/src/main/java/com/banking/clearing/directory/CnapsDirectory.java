@@ -1,5 +1,6 @@
 package com.banking.clearing.directory;
 
+import com.banking.clearing.common.config.ClearingConfig;
 import com.banking.clearing.common.error.DuplicateTransactionException;
 import com.banking.clearing.common.error.NotFoundException;
 import java.util.Collection;
@@ -12,16 +13,17 @@ public final class CnapsDirectory {
 
     private final Map<String, CnapsCode> codes = new LinkedHashMap<>();
 
+    /** 从 classpath 默认配置装配。 */
     public static CnapsDirectory withDefaultCodes() {
+        return from(ClearingConfig.load());
+    }
+
+    /** 按配置中的 {@code cnaps.codes} 装配。 */
+    public static CnapsDirectory from(ClearingConfig config) {
         CnapsDirectory directory = new CnapsDirectory();
-        directory.register(new CnapsCode("102100000001")); // 工商银行北京
-        directory.register(new CnapsCode("102200000001")); // 工商银行上海
-        directory.register(new CnapsCode("103100000001")); // 农业银行北京
-        directory.register(new CnapsCode("104100000001")); // 中国银行北京
-        directory.register(new CnapsCode("105100000001")); // 建设银行北京
-        directory.register(new CnapsCode("105200000001")); // 建设银行上海
-        directory.register(new CnapsCode("301100000001")); // 交通银行北京
-        directory.register(new CnapsCode("308100000001")); // 招商银行北京
+        for (String code : config.list("cnaps.codes")) {
+            directory.register(new CnapsCode(code));
+        }
         return directory;
     }
 
