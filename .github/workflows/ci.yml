@@ -31,6 +31,9 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Build and run all tests
-        run: mvn -B -ntp verify
+      - name: Build, run all tests and install
+        run: mvn -B -ntp install
+
+      - name: Run clearing demo
+        run: mvn -B -ntp -pl simulators exec:java
 

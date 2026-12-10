@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  清分演示日志配置：
+  - 控制台 + 滚动文件双输出；
+  - 文件按“日期-序号”滚动，单文件 50 MB，同一天最多保留 100 个；
+  - 超过 30 天的历史文件自动清理。
+  日志目录可用 -Dlog.dir=/path/to/logs 覆盖，默认写到工作目录下的 logs/。
+-->
+<Configuration status="WARN" name="ClearingDemo">
+
+    <Properties>
+        <Property name="LOG_DIR">${sys:log.dir:-logs}</Property>
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%t] %c{1} [%X{traceId}] - %msg%n</Property>
+    </Properties>
+
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+        </Console>
+
+        <RollingFile name="File"
+                     fileName="${LOG_DIR}/clearing-demo.log"
+                     filePattern="${LOG_DIR}/clearing-demo-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="50 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100">
+                <Delete basePath="${LOG_DIR}" maxDepth="1">
+                    <IfFileName glob="clearing-demo-*.log.gz"/>
+                    <IfLastModified age="30d"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Root>
+    </Loggers>
+</Configuration>

@@ -40,7 +40,9 @@ mvn -B -q -pl simulators -am install -DskipTests
 mvn -B -q -pl simulators exec:java
 ```
 
-演示程序会输出行内转账、支行往来头寸、跨行 RTGS 结算、9 笔支付轧差为 2 笔划拨等结果。
+演示程序会输出行内转账、支行往来头寸、跨行 RTGS 结算、9 笔支付轧差为 2 笔划拨等结果；
+日志同时写入控制台和 `logs/clearing-demo.log`（按日期、序号滚动），核对方法见
+[启动与清分验证](docs/run-and-verify-clearing.md)。
 
 ---
 
@@ -160,6 +162,7 @@ clearing-engine + settlement-account + platform-common
 | 结算 | RTGS 逐笔实时；DNS 净额批量、原子落账 |
 | 流动性 | 可用余额 = 余额 - 冻结准备金 |
 | 一致性 | 本地事务 + 补偿分录 + 双向对账，详见一致性文档 |
+| 日志 | Log4j2，控制台 + 按日期/序号滚动的文件，MDC traceId 关联业务批次 |
 | 测试 | JUnit 5，单元测试与跨模块集成测试 |
 
 ---
@@ -177,6 +180,7 @@ clearing-engine + settlement-account + platform-common
 | [清分算法](docs/clearing-algorithms.md) | 双边/多边轧差、贪心划拨、复杂度与边界 |
 | [一致性设计](docs/consistency-design.md) | 幂等、Saga、补偿、Outbox、对账与故障矩阵 |
 | [测试说明](docs/testing.md) | 测试分层、覆盖范围、运行方式与扩展建议 |
+| [启动与清分验证](docs/run-and-verify-clearing.md) | 可启动入口、Log4j2 日志滚动、HTTP 触发与清分日志核对 |
 | [功能清单与生产环境差异](docs/feature-list-and-production-gap.md) | 仓库功能边界，与工行生产环境逐维度对比与演进建议 |
 
 ---
