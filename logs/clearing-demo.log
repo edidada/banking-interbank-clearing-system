@@ -34,3 +34,60 @@
 2026-12-10 13:38:41.309 INFO  [main] DemoApplication [demo-1a25e75ff8d] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=CCB, amount=55.00 CNY
 2026-12-10 13:38:41.309 INFO  [main] DemoApplication [demo-1a25e75ff8d] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=BOC, amount=25.00 CNY
 2026-12-10 13:38:41.310 INFO  [main] DemoApplication [demo-1a25e75ff8d] - clearing demo finished, elapsedMs=141
+2026-12-10 13:41:01.716 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - clearing demo started, config=classpath:clearing.properties
+2026-12-10 13:41:01.755 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - intra-bank transfer settled: transactionId=DEMO-INTRA-1, from=ICBC-BJ-ALICE, to=ICBC-SH-BOB, amount=1000.00 CNY, fromBalance=99000.00 CNY, toBalance=51000.00 CNY
+2026-12-10 13:41:01.763 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - inter-branch transfer settled: transactionId=DEMO-IB-1, branch=ICBC-BJ-001, dueFrom=0.00 CNY, dueTo=500.00 CNY, netPosition=-500.00 CNY
+2026-12-10 13:41:01.770 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - interbank payment settled: transactionId=DEMO-RTGS-1, channel=INTERBANK_RTGS, status=SETTLED, amount=10000.00 CNY, sourceBank=ICBC, targetBank=CCB, settlementId=SI-RTGS-DEMO-RTGS-1
+2026-12-10 13:41:01.771 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - central bank settlement accounts: ICBC=990000.00 CNY, CCB=2010000.00 CNY
+2026-12-10 13:41:01.777 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - multilateral clearing completed: batchId=DEMO-NET-1, grossAmount=140.00 CNY, instructions=9, settlementTransfers=2, savedTransfers=7
+2026-12-10 13:41:01.777 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=CCB, amount=55.00 CNY
+2026-12-10 13:41:01.777 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=BOC, amount=25.00 CNY
+2026-12-10 13:41:01.777 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e78248f] - clearing demo finished, elapsedMs=64
+2026-12-10 13:44:11.397 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - clearing demo started, config=C:\Users\wdidada\AppData\Local\Temp\qwenwork\override.properties
+2026-12-10 13:44:11.455 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - intra-bank transfer settled: transactionId=DEMO-INTRA-1, from=ICBC-BJ-ALICE, to=ICBC-SH-BOB, amount=1.00 CNY, fromBalance=77776.00 CNY, toBalance=22223.00 CNY
+2026-12-10 13:44:11.464 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - inter-branch transfer settled: transactionId=DEMO-IB-1, branch=ICBC-BJ-001, dueFrom=0.00 CNY, dueTo=500.00 CNY, netPosition=-500.00 CNY
+2026-12-10 13:44:11.470 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - interbank payment settled: transactionId=DEMO-RTGS-1, channel=INTERBANK_RTGS, status=SETTLED, amount=10000.00 CNY, sourceBank=ICBC, targetBank=CCB, settlementId=SI-RTGS-DEMO-RTGS-1
+2026-12-10 13:44:11.471 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - central bank settlement accounts: ICBC=990000.00 CNY, CCB=2010000.00 CNY
+2026-12-10 13:44:11.477 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - multilateral clearing completed: batchId=DEMO-NET-1, grossAmount=140.00 CNY, instructions=9, settlementTransfers=2, savedTransfers=7
+2026-12-10 13:44:11.477 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=CCB, amount=55.00 CNY
+2026-12-10 13:44:11.477 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=BOC, amount=25.00 CNY
+2026-12-10 13:44:11.477 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b097e] - clearing demo finished, elapsedMs=85
+2026-12-10 13:44:21.071 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - clearing demo started, config=C:\Users\wdidada\AppData\Local\Temp\qwenwork\broken.properties
+2026-12-10 13:44:21.110 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - intra-bank transfer settled: transactionId=DEMO-INTRA-1, from=ICBC-BJ-ALICE, to=ICBC-SH-BOB, amount=1.00 CNY, fromBalance=77776.00 CNY, toBalance=22223.00 CNY
+2026-12-10 13:44:21.118 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - inter-branch transfer settled: transactionId=DEMO-IB-1, branch=ICBC-BJ-001, dueFrom=0.00 CNY, dueTo=500.00 CNY, netPosition=-500.00 CNY
+2026-12-10 13:44:21.123 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - interbank payment settled: transactionId=DEMO-RTGS-1, channel=INTERBANK_RTGS, status=SETTLED, amount=10000.00 CNY, sourceBank=ICBC, targetBank=CCB, settlementId=SI-RTGS-DEMO-RTGS-1
+2026-12-10 13:44:21.124 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - central bank settlement accounts: ICBC=990000.00 CNY, CCB=2010000.00 CNY
+2026-12-10 13:44:21.129 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - multilateral clearing completed: batchId=DEMO-NET-1, grossAmount=140.00 CNY, instructions=9, settlementTransfers=2, savedTransfers=7
+2026-12-10 13:44:21.129 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=CCB, amount=55.00 CNY
+2026-12-10 13:44:21.130 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=BOC, amount=25.00 CNY
+2026-12-10 13:44:21.130 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b2f4a] - clearing demo finished, elapsedMs=62
+2026-12-10 13:44:33.377 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b5f5c] - clearing demo started, config=C:\Users\wdidada\AppData\Local\Temp\qwenwork\broken.properties
+2026-12-10 13:44:33.414 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b5f5c] - intra-bank transfer settled: transactionId=DEMO-INTRA-1, from=ICBC-BJ-ALICE, to=ICBC-SH-BOB, amount=1.00 CNY, fromBalance=77776.00 CNY, toBalance=22223.00 CNY
+2026-12-10 13:44:33.422 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b5f5c] - inter-branch transfer settled: transactionId=DEMO-IB-1, branch=ICBC-BJ-001, dueFrom=0.00 CNY, dueTo=500.00 CNY, netPosition=-500.00 CNY
+2026-12-10 13:44:33.427 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b5f5c] - interbank payment settled: transactionId=DEMO-RTGS-1, channel=INTERBANK_RTGS, status=SETTLED, amount=10000.00 CNY, sourceBank=ICBC, targetBank=CCB, settlementId=SI-RTGS-DEMO-RTGS-1
+2026-12-10 13:44:33.428 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b5f5c] - central bank settlement accounts: ICBC=990000.00 CNY, CCB=2010000.00 CNY
+2026-12-10 13:44:33.428 ERROR [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7b5f5c] - clearing demo failed, elapsedMs=55
+com.banking.clearing.common.error.ConfigurationException: missing config key 'demo.batchId' in C:\Users\wdidada\AppData\Local\Temp\qwenwork\broken.properties
+	at com.banking.clearing.common.config.ClearingConfig.lambda$require$0(ClearingConfig.java:95)
+	at java.base/java.util.Optional.orElseThrow(Optional.java:403)
+	at com.banking.clearing.common.config.ClearingConfig.require(ClearingConfig.java:95)
+	at com.banking.clearing.simulator.DemoApplication.runDemo(DemoApplication.java:109)
+	at com.banking.clearing.simulator.DemoApplication.main(DemoApplication.java:48)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.codehaus.mojo.exec.AbstractExecJavaBase.executeMainMethod(AbstractExecJavaBase.java:695)
+	at org.codehaus.mojo.exec.ExecJavaMojo.executeMainMethod(ExecJavaMojo.java:142)
+	at org.codehaus.mojo.exec.AbstractExecJavaBase.doExecClassLoader(AbstractExecJavaBase.java:670)
+	at org.codehaus.mojo.exec.AbstractExecJavaBase.lambda$execute$0(AbstractExecJavaBase.java:433)
+	at java.base/java.lang.Thread.run(Thread.java:842)
+2026-12-10 13:45:41.539 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - clearing demo started, config=classpath:clearing.properties
+2026-12-10 13:45:41.580 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - intra-bank transfer settled: transactionId=DEMO-INTRA-1, from=ICBC-BJ-ALICE, to=ICBC-SH-BOB, amount=1000.00 CNY, fromBalance=99000.00 CNY, toBalance=51000.00 CNY
+2026-12-10 13:45:41.587 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - inter-branch transfer settled: transactionId=DEMO-IB-1, branch=ICBC-BJ-001, dueFrom=0.00 CNY, dueTo=500.00 CNY, netPosition=-500.00 CNY
+2026-12-10 13:45:41.594 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - interbank payment settled: transactionId=DEMO-RTGS-1, channel=INTERBANK_RTGS, status=SETTLED, amount=10000.00 CNY, sourceBank=ICBC, targetBank=CCB, settlementId=SI-RTGS-DEMO-RTGS-1
+2026-12-10 13:45:41.595 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - central bank settlement accounts: ICBC=990000.00 CNY, CCB=2010000.00 CNY
+2026-12-10 13:45:41.600 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - multilateral clearing completed: batchId=DEMO-NET-1, grossAmount=140.00 CNY, instructions=9, settlementTransfers=2, savedTransfers=7
+2026-12-10 13:45:41.600 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=CCB, amount=55.00 CNY
+2026-12-10 13:45:41.601 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=BOC, amount=25.00 CNY
+2026-12-10 13:45:41.601 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e7c699f] - clearing demo finished, elapsedMs=65
