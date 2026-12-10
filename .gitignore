@@ -29,6 +29,11 @@ Thumbs.db
 #*.log
 #logs/
 
-# Local runtime data
-data/
+# Local runtime data (SQLite 演示库需要入库)
+data/*
+!data/clearing.db
+*.db-journal
+*.db-wal
+*.db-shm
 out/
+

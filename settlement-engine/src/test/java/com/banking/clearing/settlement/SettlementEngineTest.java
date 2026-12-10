@@ -10,6 +10,7 @@ import com.banking.clearing.common.money.Money;
 import com.banking.clearing.engine.ClearingResult;
 import com.banking.clearing.engine.SettlementInstruction;
 import com.banking.clearing.settlement.account.SettlementAccountBook;
+import com.banking.clearing.settlement.account.InMemorySettlementAccountBook;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -27,7 +28,7 @@ class SettlementEngineTest {
 
     @BeforeEach
     void setUp() {
-        book = new SettlementAccountBook();
+        book = new InMemorySettlementAccountBook();
         book.open(icbc, Money.cny("1000000.00"));
         book.open(ccb, Money.cny("2000000.00"));
         engine = new SettlementEngine(book);
@@ -69,3 +70,5 @@ class SettlementEngineTest {
         assertTrue(book.balance(ccb).isPositive());
     }
 }
+
+

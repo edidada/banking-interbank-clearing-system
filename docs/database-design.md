@@ -1,7 +1,44 @@
 # 数据库设计
 
-本文给出生产化演进时建议的关系数据库模型（以 PostgreSQL 语法为例）。
-当前代码使用内存实现，表结构用于说明持久化边界、约束、索引和事务模式。
+本文分两部分：
+
+- **当前可运行实现**：演示程序使用 SQLite（`persistence-sqlite` 模块），表结构见第 0 节；
+- **生产化演进建议**：以 PostgreSQL 语法给出的完整模型（第 1 节起），说明持久化边界、约束、索引和事务模式。
+
+单元测试仍使用 `InMemoryLedger` / `InMemorySettlementAccountBook`，不依赖数据库文件。
+
+---
+
+## 0. 当前实现：SQLite 模式
+
+| 项目 | 说明 |
+| --- | --- |
+| 模块 | `persistence-sqlite`（依赖 `sqlite-jdbc`，原生 JDBC，无 ORM） |
+| 文件 | `db.path` 配置，默认 `data/clearing.db`（相对启动目录） |
+| 建表 | 启动时执行 `db/schema.sql`（`CREATE TABLE IF NOT EXISTS`） |
+| 重跑 | `db.recreate=true` 先 DROP 业务表再重建；默认 false，保留历史 |
+| 金额 | `TEXT` 保存两位小数（如 `"990000.00"`），不使用 REAL，避免二进制浮点误差 |
+| 时间 | ISO-8601 文本（`Instant.toString()`、`LocalDate.toString()`） |
+| 幂等 | 账户号、交易号、批次号作为主键；重复写入抛 `DuplicateTransactionException` |
+| 事务 | 单个凭证的 journal + posting + 余额更新在同一 JDBC 事务内提交 |
+
+表清单：
+
+| 表 | 内容 |
+| --- | --- |
+| `ledger_account` | 账户主数据 + 借贷累计（余额由累计重算） |
+| `journal_entry` | 凭证主表，交易号主键 |
+| `posting` | 分录明细，按 `sequence` 排序 |
+| `settlement_account` | 央行清算账户余额与冻结准备金 |
+| `settlement_transfer` | RTGS 逐笔划拨流水（含 from/to） |
+| `settlement_position` | DNS 净额结算中每家银行的净头寸应用记录 |
+| `clearing_batch` | 清分批次汇总（全额、笔数、划拨笔数） |
+| `clearing_instruction` | 参与清分的原始支付指令 |
+| `clearing_net_position` | 轧差后的净头寸（正收负付） |
+| `clearing_settlement_instruction` | 轧差后生成的最终划拨指令 |
+
+与后面生产模型的差异：没有审计日志、按日分区、乐观锁 `version`、机构/BIN 主数据表；
+这些在原型里由配置文件与内存目录承担，生产化时再落库。
 
 ---
 

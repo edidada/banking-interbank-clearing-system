@@ -35,5 +35,6 @@ jobs:
         run: mvn -B -ntp install
 
       - name: Run clearing demo
-        run: mvn -B -ntp -pl simulators exec:java
+        run: mvn -B -ntp -pl simulators exec:java -Ddb.path=$RUNNER_TEMP/clearing.db -Ddb.recreate=true
+
 

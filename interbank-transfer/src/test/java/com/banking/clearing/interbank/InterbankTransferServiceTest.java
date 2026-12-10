@@ -21,6 +21,7 @@ import com.banking.clearing.ledger.LedgerPosting;
 import com.banking.clearing.routing.PaymentRoutingEngine;
 import com.banking.clearing.settlement.SettlementEngine;
 import com.banking.clearing.settlement.account.SettlementAccountBook;
+import com.banking.clearing.settlement.account.InMemorySettlementAccountBook;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,7 +73,7 @@ class InterbankTransferServiceTest {
                 LedgerPosting.debit(ccbDueFrom, Money.cny("2000000.00")),
                 LedgerPosting.credit(ccbEquity, Money.cny("1995000.00")))));
 
-        settlementAccounts = new SettlementAccountBook();
+        settlementAccounts = new InMemorySettlementAccountBook();
         settlementAccounts.open(ICBC, Money.cny("1000000.00"));
         settlementAccounts.open(CCB, Money.cny("2000000.00"));
 
@@ -125,3 +126,5 @@ class InterbankTransferServiceTest {
                 TransactionId.of("PAY-3"), ICBC_CUSTOMER, ICBC_CUSTOMER_2, Money.cny("1.00"))));
     }
 }
+
+

@@ -98,6 +98,7 @@ flowchart LR
 | `reconciliation-engine` | 对账与差异分类 | `ReconciliationService` | `platform-common` |
 | `interbank-transfer` | 跨行支付编排、补偿 | `InterbankTransferService` | 路由、账务、清分、结算 |
 | `cross-border-transfer` | CIPS / SWIFT 受理 | `CrossBorderTransferService` | `payment-routing-engine` |
+| `persistence-sqlite` | SQLite 账务、清算账户与清分结果持久化 | `SqliteLedger`、`SqliteSettlementAccountBook`、`ClearingRepository` | `ledger-engine`、`settlement-account`、`clearing-engine` |
 | `simulators` | 端到端演示与各类模拟器 | `SimulationContext`、`DemoApplication` | 全部业务模块 |
 | `integration-tests` | 跨模块端到端测试 | `*IntegrationTest` | `simulators`、JUnit |
 

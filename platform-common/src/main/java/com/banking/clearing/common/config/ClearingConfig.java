@@ -87,6 +87,10 @@ public final class ClearingConfig {
     }
 
     public Optional<String> find(String key) {
+        String override = System.getProperty(key);
+        if (override != null && !override.isBlank()) {
+            return Optional.of(override.trim());
+        }
         String value = properties.getProperty(key);
         return value == null || value.isBlank() ? Optional.empty() : Optional.of(value.trim());
     }

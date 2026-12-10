@@ -23,10 +23,14 @@ import com.banking.clearing.ledger.Ledger;
 import com.banking.clearing.ledger.LedgerAccount;
 import com.banking.clearing.ledger.LedgerPosting;
 import com.banking.clearing.liquidity.LiquidityManagementService;
+import com.banking.clearing.persistence.SqliteDatabase;
+import com.banking.clearing.persistence.SqliteLedger;
+import com.banking.clearing.persistence.SqliteSettlementAccountBook;
 import com.banking.clearing.reconciliation.ReconciliationService;
 import com.banking.clearing.routing.PaymentRoutingEngine;
 import com.banking.clearing.settlement.SettlementEngine;
 import com.banking.clearing.settlement.account.SettlementAccountBook;
+import com.banking.clearing.settlement.account.InMemorySettlementAccountBook;
 import java.util.List;
 
 /**
@@ -39,7 +43,7 @@ public final class SimulationContext {
     private final CnapsDirectory cnapsDirectory;
     private final SwiftBicDirectory swiftBicDirectory;
     private final BranchDirectory branchDirectory;
-    private final InMemoryLedger ledger;
+    private final Ledger ledger;
     private final SettlementAccountBook settlementAccountBook;
     private final ClearingEngine clearingEngine;
     private final SettlementEngine settlementEngine;
@@ -54,7 +58,7 @@ public final class SimulationContext {
     private SimulationContext(PaymentRoutingEngine routingEngine, BankDirectory bankDirectory,
                               BinRegistry binRegistry, CnapsDirectory cnapsDirectory,
                               SwiftBicDirectory swiftBicDirectory, BranchDirectory branchDirectory,
-                              InMemoryLedger ledger, SettlementAccountBook settlementAccountBook) {
+                              Ledger ledger, SettlementAccountBook settlementAccountBook) {
         this.routingEngine = routingEngine;
         this.bankDirectory = bankDirectory;
         this.binRegistry = binRegistry;
@@ -87,14 +91,28 @@ public final class SimulationContext {
         return create(config, config.money("simulation.rtgsThreshold"));
     }
 
-    public static SimulationContext create(ClearingConfig config, Money rtgsThreshold) {
+public static SimulationContext create(ClearingConfig config, Money rtgsThreshold) {
+        return create(config, rtgsThreshold, new InMemoryLedger(), new InMemorySettlementAccountBook());
+    }
+
+    /** 使用 SQLite 账务与清算账户，数据写入 {@code db.path} 指定的文件。 */
+    public static SimulationContext createPersistent(ClearingConfig config, SqliteDatabase database) {
+        return createPersistent(config, config.money("simulation.rtgsThreshold"), database);
+    }
+
+    public static SimulationContext createPersistent(ClearingConfig config, Money rtgsThreshold,
+                                                     SqliteDatabase database) {
+        return create(config, rtgsThreshold,
+                new SqliteLedger(database), new SqliteSettlementAccountBook(database));
+    }
+
+    private static SimulationContext create(ClearingConfig config, Money rtgsThreshold,
+                                            Ledger ledger, SettlementAccountBook settlement) {
         BankDirectory banks = BankDirectory.from(config);
         BinRegistry bins = BinRegistry.from(config);
         CnapsDirectory cnaps = CnapsDirectory.from(config);
         SwiftBicDirectory swift = SwiftBicDirectory.from(config);
         BranchDirectory branches = BranchDirectory.from(config);
-        InMemoryLedger ledger = new InMemoryLedger();
-        SettlementAccountBook settlement = new SettlementAccountBook();
 
         for (String code : config.list("simulation.banks")) {
             String prefix = "simulation.bank." + code + ".";
@@ -153,7 +171,7 @@ public final class SimulationContext {
         return branchDirectory;
     }
 
-    public InMemoryLedger ledger() {
+    public Ledger ledger() {
         return ledger;
     }
 
@@ -197,3 +215,6 @@ public final class SimulationContext {
         return crossBorderTransferService;
     }
 }
+
+
+

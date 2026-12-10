@@ -45,6 +45,16 @@ public final class LedgerAccount {
         return id;
     }
 
+    /** 从持久化数据重建账户，跳过余额校验（数据在写入时已校验）。 */
+    public static LedgerAccount restore(AccountId id, String name, AccountType type, BankId bank,
+                                        BranchId branch, String currency, Instant openedAt,
+                                        Money debitTotal, Money creditTotal) {
+        LedgerAccount account = new LedgerAccount(id, name, type, bank, branch, currency, openedAt);
+        account.debitTotal = debitTotal.amount();
+        account.creditTotal = creditTotal.amount();
+        return account;
+    }
+
     public String name() {
         return name;
     }

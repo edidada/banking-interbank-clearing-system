@@ -23,6 +23,14 @@ public final class SettlementAccount {
         this.currency = Objects.requireNonNull(currency, "currency");
     }
 
+    /** 从持久化数据重建账户。 */
+    public static SettlementAccount restore(BankId bank, String currency, Money balance, Money reserved) {
+        SettlementAccount account = new SettlementAccount(bank, currency);
+        account.balance = balance.amount();
+        account.reserved = reserved.amount();
+        return account;
+    }
+
     public BankId bank() {
         return bank;
     }

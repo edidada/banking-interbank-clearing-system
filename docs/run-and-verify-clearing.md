@@ -73,6 +73,8 @@ mvn -B -q -pl simulators exec:java "-Dclearing.config=D:/clearing/config/clearin
 | `branch.codes` / `branch.<id>.*` | 支行目录：所属银行、名称、CNAPS、BIC |
 | `simulation.banks` / `simulation.bank.<code>.*` | 演示清算账户的所属支行与初始流动性 |
 | `simulation.rtgsThreshold` | `SimulationContext.create()` 的默认 RTGS 阈值 |
+| `db.path` | SQLite 数据库文件，默认 `data/clearing.db` |
+| `db.recreate` | 启动时是否先删除业务表重建；默认 `false`，保留历史 |
 | `demo.*` | 演示账户、交易、批次与清分指令 |
 
 键缺失或金额/整数格式非法时启动即抛 `ConfigurationException`，异常信息包含键名与配置来源，不会静默回退到默认值。
@@ -142,6 +144,7 @@ mvn -B -pl clearing-engine -am test
 
 - 配置文件：`simulators/src/main/resources/log4j2.xml`
 - 当前文件：`logs/clearing-demo.log`
+- 数据文件：`data/clearing.db`（SQLite，随仓库跟踪；`db.path` 可改）
 - 滚动文件：`logs/clearing-demo-<日期>-<序号>.log.gz`，例如 `clearing-demo-2026-12-10-1.log.gz`
 - 滚动条件：跨天（`TimeBasedTriggeringPolicy`，每天 0 点）或当前文件超过 50 MB（`SizeBasedTriggeringPolicy`）
 - 序号规则：`%i` 按天从 1 递增；同一天最多保留 100 个
@@ -171,14 +174,17 @@ Get-Content logs\clearing-demo.log -Tail 20 -Wait
 ### 4.2 实测输出（节选，时间戳与 traceId 每次不同）
 
 ```text
-2026-12-10 12:03:57.105 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - clearing demo started, config=classpath:clearing.properties
-2026-12-10 12:03:57.137 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - intra-bank transfer settled: transactionId=DEMO-INTRA-1, from=ICBC-BJ-ALICE, to=ICBC-SH-BOB, amount=1000.00 CNY, fromBalance=99000.00 CNY, toBalance=51000.00 CNY
-2026-12-10 12:03:57.149 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - interbank payment settled: transactionId=DEMO-RTGS-1, channel=INTERBANK_RTGS, status=SETTLED, amount=10000.00 CNY, sourceBank=ICBC, targetBank=CCB, settlementId=SI-RTGS-DEMO-RTGS-1
-2026-12-10 12:03:57.149 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - central bank settlement accounts: ICBC=990000.00 CNY, CCB=2010000.00 CNY
-2026-12-10 12:03:57.154 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - multilateral clearing completed: batchId=DEMO-NET-1, grossAmount=140.00 CNY, instructions=9, settlementTransfers=2, savedTransfers=7
-2026-12-10 12:03:57.155 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=CCB, amount=55.00 CNY
-2026-12-10 12:03:57.155 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=BOC, amount=25.00 CNY
-2026-12-10 12:03:57.155 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e1f442c] - clearing demo finished, elapsedMs=52
+2026-12-10 14:14:10.206 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - clearing demo started, config=classpath:clearing.properties
+2026-12-10 14:14:10.572 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - sqlite database ready: path=D:\develops\git\github\java\banking-interbank-clearing-system\data\clearing.db, recreate=true
+2026-12-10 14:14:10.753 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - intra-bank transfer settled: transactionId=DEMO-INTRA-1, from=ICBC-BJ-ALICE, to=ICBC-SH-BOB, amount=1000.00 CNY, fromBalance=99000.00 CNY, toBalance=51000.00 CNY
+2026-12-10 14:14:10.775 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - inter-branch transfer settled: transactionId=DEMO-IB-1, branch=ICBC-BJ-001, dueFrom=0.00 CNY, dueTo=500.00 CNY, netPosition=-500.00 CNY
+2026-12-10 14:14:10.795 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - interbank payment settled: transactionId=DEMO-RTGS-1, channel=INTERBANK_RTGS, status=SETTLED, amount=10000.00 CNY, sourceBank=ICBC, targetBank=CCB, settlementId=SI-RTGS-DEMO-RTGS-1
+2026-12-10 14:14:10.795 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - central bank settlement accounts: ICBC=990000.00 CNY, CCB=2010000.00 CNY
+2026-12-10 14:14:10.795 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - multilateral clearing completed: batchId=DEMO-NET-1, grossAmount=140.00 CNY, instructions=9, settlementTransfers=2, savedTransfers=7
+2026-12-10 14:14:10.795 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=CCB, amount=55.00 CNY
+2026-12-10 14:14:10.795 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - settlement instruction generated: batchId=DEMO-NET-1, debtorBank=ICBC, creditorBank=BOC, amount=25.00 CNY
+2026-12-10 14:14:10.813 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - clearing batch persisted: batchId=DEMO-NET-1, instructions=9, netPositions=3, settlementInstructions=2
+2026-12-10 14:14:10.813 INFO  [com.banking.clearing.simulator.DemoApplication.main()] DemoApplication [demo-1a25e967c15] - clearing demo finished, elapsedMs=616
 ```
 
 ### 4.3 清分日志逐行解读
@@ -195,6 +201,8 @@ Get-Content logs\clearing-demo.log -Tail 20 -Wait
 | `savedTransfers=7` | 相比逐笔全额节省的笔数（9-2） | 应为 7 |
 | `settlement instruction generated` | 最终结算指令明细 | 两笔合计 80.00，等于净付方 ICBC 的 80.00 |
 | `clearing demo finished` | 正常收尾 | 出现该行说明全流程无异常；异常时会输出 `clearing demo failed` 并带堆栈 |
+| `sqlite database ready` | 打开/创建 SQLite 库 | `path` 与预期一致；第一次跑可用 `recreate=true` |
+| `clearing batch persisted` | 批次、指令、净头寸与划拨指令已入库 | `instructions=9`、`netPositions=3`、`settlementInstructions=2` |
 
 ### 4.4 手工校验（不看代码也能判断对不对）
 
@@ -227,6 +235,8 @@ findstr /C:"multilateral clearing" /C:"settlement instruction" /C:"interbank pay
 ## 5. 验证更多清分场景
 
 - **改数据**：改 `clearing.properties` 里的 `demo.instruction.P1.*`（机构与金额）、`demo.accounts` 或 `simulation.bank.*.liquidity`，重跑对比 `settlementTransfers` / `savedTransfers` 是否随之变化；建议复制一份配置用 `-Dclearing.config` 指向它，避免改动默认值。
+- **重新跑一轮**：账务默认保留历史，同一账户号/交易号再次写入会被幂等规则拒绝（`DuplicateTransactionException`）。加 `-Ddb.recreate=true` 清库重来，或用 `-Ddb.path=data/other.db` 另起一库。
+- **验证落库**：`data/clearing.db` 里 `ledger_account`、`journal_entry`、`posting`、`settlement_account`、`clearing_batch` 等表都有数据，表结构见[数据库设计](database-design.md)第 0 节。
 - **换算法结果**：`ClearingEngine` 同时提供 `calculateBilateral(...)`（双边）和 `clearMultilateral(...)`（多边），可自行用 `LOG.info` 输出对比。
 - **含结算与对账的完整链路**：跑 `ClearingSettlementReconciliationIntegrationTest`，它把 2 笔划拨真正落到清算账户（ICBC 999920 / CCB 2000055 / BOC 2000025），并验证 1 笔金额不符、1 笔缺失。
 - 演示环境是**纯内存**的：进程退出后账户余额、批次全部清空，重复运行结果一致，不需要清理数据库。
@@ -459,3 +469,4 @@ public final class ClearingHttpServer {
 该代码不引入任何新依赖：`com.sun.net.httpserver` 属于 JDK 模块 `jdk.httpserver`，`log4j-api` / `log4j-core` 已在 `simulators/pom.xml` 中声明；日志同样受 `log4j2.xml` 的滚动与清理策略约束。`traceId` 取请求的 `batchId`，便于按批次检索整条清分链路。
 
 > 为突出 HTTP 装配，示例里 3 笔指令仍内联；正式接入时应像 `DemoApplication` 一样从 `clearing.properties` 读取（`demo.instruction.*` 或独立业务配置），不要把报文数据写进 Controller。
+

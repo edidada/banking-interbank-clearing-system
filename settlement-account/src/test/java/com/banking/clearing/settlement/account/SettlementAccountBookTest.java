@@ -19,7 +19,7 @@ class SettlementAccountBookTest {
 
     @BeforeEach
     void setUp() {
-        book = new SettlementAccountBook();
+        book = new InMemorySettlementAccountBook();
         book.open(icbc, Money.cny("1000000.00"));
         book.open(ccb, Money.cny("2000000.00"));
     }
@@ -63,3 +63,4 @@ class SettlementAccountBookTest {
                 () -> book.transfer(icbc, ccb, Money.cny("900001.00")));
     }
 }
+

@@ -10,8 +10,9 @@
 | [账务规则](accounting-rules.md) | 科目、借贷方向、行内/支行/跨行分录、冲正、日终校验 |
 | [清分算法](clearing-algorithms.md) | 双边/多边轧差、贪心划拨、9→2 示例、复杂度、边界 |
 | [一致性设计](consistency-design.md) | 幂等、Saga、补偿、Outbox/Inbox、故障矩阵、对账 |
-| [测试说明](testing.md) | 测试分层、53 个测试、运行方式、新增测试指南 |
+| [测试说明](testing.md) | 测试分层、58 个测试、运行方式、新增测试指南 |
 | [启动与清分验证](run-and-verify-clearing.md) | 可启动入口、日志配置与滚动、HTTP 触发、清分日志核对 |
+| [演示日志解读](demo-log-explained.md) | 一次完整演示的逐行含义、字段格式、账务核对与异常日志 |
 | [功能清单与生产环境差异](feature-list-and-production-gap.md) | 仓库功能边界，与工行生产环境系统逐维度对比及演进建议 |
 
 外部参考：
@@ -20,4 +21,5 @@
 - [GitHub Actions CI](../.github/workflows/ci.yml)
 - [性能基准说明](../benchmark/README.md)
 - [混沌测试说明](../chaos-tests/README.md)
+
 

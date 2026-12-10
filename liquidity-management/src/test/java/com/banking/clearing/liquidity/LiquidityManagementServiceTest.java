@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.banking.clearing.common.id.BankId;
 import com.banking.clearing.common.money.Money;
 import com.banking.clearing.settlement.account.SettlementAccountBook;
+import com.banking.clearing.settlement.account.InMemorySettlementAccountBook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +19,7 @@ class LiquidityManagementServiceTest {
 
     @BeforeEach
     void setUp() {
-        book = new SettlementAccountBook();
+        book = new InMemorySettlementAccountBook();
         book.open(icbc, Money.cny("1000000.00"));
         service = new LiquidityManagementService(book);
         service.setMinimumRequired(icbc, Money.cny("500000.00"));
@@ -48,3 +49,5 @@ class LiquidityManagementServiceTest {
         assertEquals(Money.cny("300000.00"), position.surplus());
     }
 }
+
+

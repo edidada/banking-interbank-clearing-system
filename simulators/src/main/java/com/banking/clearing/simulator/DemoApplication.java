@@ -14,6 +14,9 @@ import com.banking.clearing.interbank.InterbankPaymentReceipt;
 import com.banking.clearing.interbranch.BranchPosition;
 import com.banking.clearing.interbranch.InterBranchTransferCommand;
 import com.banking.clearing.intrabank.TransferCommand;
+import com.banking.clearing.persistence.ClearingRepository;
+import com.banking.clearing.persistence.SqliteDatabase;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -45,7 +48,12 @@ public final class DemoApplication {
         try {
             ClearingConfig config = ClearingConfig.load();
             LOG.info("clearing demo started, config={}", config.source());
-            runDemo(config);
+            Path databasePath = Path.of(config.require("db.path"));
+            boolean recreate = config.flag("db.recreate", false);
+            try (SqliteDatabase database = SqliteDatabase.open(databasePath, recreate)) {
+                LOG.info("sqlite database ready: path={}, recreate={}", database.path(), recreate);
+                runDemo(config, database);
+            }
             LOG.info("clearing demo finished, elapsedMs={}",
                     (System.nanoTime() - startedAt) / 1_000_000);
         } catch (RuntimeException e) {
@@ -57,9 +65,9 @@ public final class DemoApplication {
         }
     }
 
-    private static void runDemo(ClearingConfig config) {
-        SimulationContext context = SimulationContext.create(config,
-                config.money("demo.rtgsThreshold"));
+    private static void runDemo(ClearingConfig config, SqliteDatabase database) {
+        SimulationContext context = SimulationContext.createPersistent(config,
+                config.money("demo.rtgsThreshold"), database);
         Map<String, AccountId> accounts = openAccounts(context, config);
 
         TransactionId intraTransaction = TransactionId.of(
@@ -107,8 +115,8 @@ public final class DemoApplication {
                 .collect(java.util.stream.Collectors.joining(", ")));
 
         String batchId = config.require("demo.batchId");
-        ClearingResult result = context.clearingEngine().clearMultilateral(batchId,
-                instructions(config));
+        List<ClearingInstruction> instructions = instructions(config);
+        ClearingResult result = context.clearingEngine().clearMultilateral(batchId, instructions);
         LOG.info("multilateral clearing completed: batchId={}, grossAmount={}, instructions={}, "
                         + "settlementTransfers={}, savedTransfers={}",
                 result.batchId(), result.grossAmount(), result.instructionCount(),
@@ -117,6 +125,12 @@ public final class DemoApplication {
                 "settlement instruction generated: batchId={}, debtorBank={}, creditorBank={}, "
                         + "amount={}", result.batchId(), instruction.debtorBank(),
                 instruction.creditorBank(), instruction.amount()));
+
+        new ClearingRepository(database).saveBatch(result, instructions);
+        LOG.info("clearing batch persisted: batchId={}, instructions={}, netPositions={}, "
+                        + "settlementInstructions={}",
+                result.batchId(), instructions.size(), result.netPositions().size(),
+                result.settlementTransferCount());
     }
 
     private static Map<String, AccountId> openAccounts(SimulationContext context,

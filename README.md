@@ -46,6 +46,8 @@ mvn -B -q -pl simulators exec:java
 机构、支行、账户、金额与清分指令来自
 [`clearing.properties`](platform-common/src/main/resources/clearing.properties)，
 可用 `-Dclearing.config=<文件路径>` 覆盖。
+演示产生的账务、清算账户与清分结果默认写入 SQLite 文件 `data/clearing.db`（随仓库跟踪）；
+需要重新跑一轮时加 `-Ddb.recreate=true`，否则会因账户号/交易号已存在而按幂等规则拒绝。
 
 ---
 
@@ -65,7 +67,8 @@ banking-interbank-clearing-system/
 ├── liquidity-management/       # 流动性头寸与缺口
 ├── reconciliation-engine/      # 对账与差异分类
 ├── interbank-transfer/         # 跨行支付编排、补偿与批次结算
-├── cross-border-transfer/      # CIPS / SWIFT 跨境受理
+├── cross-border-transfer/       # CIPS / SWIFT 跨境受理
+├── persistence-sqlite/          # SQLite：账务、清算账户、清分结果持久化
 ├── simulators/                 # 央行、商业银行、银联、网联、CIPS 模拟器
 ├── integration-tests/          # 跨模块端到端测试
 ├── docs/                       # 架构、设计、账务、算法与一致性文档
@@ -167,6 +170,7 @@ clearing-engine + settlement-account + platform-common
 | 一致性 | 本地事务 + 补偿分录 + 双向对账，详见一致性文档 |
 | 日志 | Log4j2，控制台 + 按日期/序号滚动的文件，MDC traceId 关联业务批次 |
 | 配置 | 业务数据外置到 `clearing.properties`，启动即校验，`-Dclearing.config` 可覆盖 |
+| 存储 | 演示用 SQLite（`persistence-sqlite`，单事务落账），测试用内存实现 |
 | 测试 | JUnit 5，单元测试与跨模块集成测试 |
 
 ---
@@ -185,6 +189,7 @@ clearing-engine + settlement-account + platform-common
 | [一致性设计](docs/consistency-design.md) | 幂等、Saga、补偿、Outbox、对账与故障矩阵 |
 | [测试说明](docs/testing.md) | 测试分层、覆盖范围、运行方式与扩展建议 |
 | [启动与清分验证](docs/run-and-verify-clearing.md) | 可启动入口、Log4j2 日志滚动、HTTP 触发与清分日志核对 |
+| [演示日志解读](docs/demo-log-explained.md) | 一次完整演示日志的逐行含义、字段格式与账务核对 |
 | [功能清单与生产环境差异](docs/feature-list-and-production-gap.md) | 仓库功能边界，与工行生产环境逐维度对比与演进建议 |
 
 ---

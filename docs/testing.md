@@ -29,7 +29,7 @@
 └─────────────────────────────────────────────┘
 ```
 
-当前共 **53** 个 JUnit 5 测试方法，全部随 `mvn test` / `mvn verify` 执行。
+当前共 **58** 个 JUnit 5 测试方法，全部随 `mvn test` / `mvn verify` 执行。
 
 | 模块 | 测试类 | 覆盖点 |
 | --- | --- | --- |
@@ -47,6 +47,7 @@
 | `reconciliation-engine` | `ReconciliationServiceTest` | 匹配、缺失、金额不一致 |
 | `interbank-transfer` | `InterbankTransferServiceTest` | RTGS、DNS、同银行拒绝 |
 | `cross-border-transfer` | `CrossBorderTransferServiceTest` | CIPS、SWIFT |
+| `persistence-sqlite` | `SqliteLedgerTest` / `SqliteSettlementAccountBookTest` / `ClearingRepositoryTest` | 事务落账、幂等拒绝、重开库仍可读、清分批次与流水落库 |
 | `simulators` | `SimulationContextTest` | 按配置装配目录、支行与清算账户 |
 | `integration-tests` | `*IntegrationTest` | 端到端 5 个场景 |
 
@@ -162,7 +163,7 @@ assertFalse(report.balanced());
 - run: mvn -B -ntp verify
 ```
 
-CI 通过标准：所有模块编译成功、53 个测试全部通过、构建退出码为 0。
+CI 通过标准：所有模块编译成功、58 个测试全部通过、构建退出码为 0。
 
 ---
 
@@ -174,4 +175,5 @@ CI 通过标准：所有模块编译成功、53 个测试全部通过、构建�
 - 增加故障注入测试（见 [chaos-tests](../chaos-tests/README.md)）。
 - 增加性能基准（见 [benchmark](../benchmark/README.md)）。
 - 增加 Testcontainers + 数据库集成测试。
+
 
