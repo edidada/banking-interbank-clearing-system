@@ -177,6 +177,7 @@ clearing-engine + settlement-account + platform-common
 | [清分算法](docs/clearing-algorithms.md) | 双边/多边轧差、贪心划拨、复杂度与边界 |
 | [一致性设计](docs/consistency-design.md) | 幂等、Saga、补偿、Outbox、对账与故障矩阵 |
 | [测试说明](docs/testing.md) | 测试分层、覆盖范围、运行方式与扩展建议 |
+| [功能清单与生产环境差异](docs/feature-list-and-production-gap.md) | 仓库功能边界，与工行生产环境逐维度对比与演进建议 |
 
 ---
 
