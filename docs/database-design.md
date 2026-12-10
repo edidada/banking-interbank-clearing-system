@@ -14,7 +14,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | 模块 | `persistence-sqlite`（依赖 `sqlite-jdbc`，原生 JDBC，无 ORM） |
-| 文件 | `db.path` 配置，默认 `data/clearing.db`（相对启动目录） |
+| 文件 | `db.path` 配置，默认 `data/clearing.db`（相对启动目录）；仓库内为一次完整演示后的数据快照 |
 | 建表 | 启动时执行 `db/schema.sql`（`CREATE TABLE IF NOT EXISTS`） |
 | 重跑 | `db.recreate=true` 先 DROP 业务表再重建；默认 false，保留历史 |
 | 金额 | `TEXT` 保存两位小数（如 `"990000.00"`），不使用 REAL，避免二进制浮点误差 |

@@ -13,6 +13,11 @@
 | [测试说明](testing.md) | 测试分层、58 个测试、运行方式、新增测试指南 |
 | [启动与清分验证](run-and-verify-clearing.md) | 可启动入口、日志配置与滚动、HTTP 触发、清分日志核对 |
 | [演示日志解读](demo-log-explained.md) | 一次完整演示的逐行含义、字段格式、账务核对与异常日志 |
+| [术语：BIN](glossary-bin.md) | 发卡行识别码、最长前缀匹配、卡交易路由 |
+| [术语：联行号](glossary-cnaps.md) | CNAPS 12 位行号结构、网点定位与行号目录 |
+| [术语：机构代码](glossary-bank-code.md) | 内部 ID、行别代码、SWIFT BIC 的分工与边界 |
+| [术语：账户余额](glossary-account-balance.md) | 借贷方向、账面余额与可用余额、冻结 |
+| [术语：清算安排](glossary-clearing-arrangement.md) | 清算与结算、RTGS/DNS、轧差、时点与流动性 |
 | [功能清单与生产环境差异](feature-list-and-production-gap.md) | 仓库功能边界，与工行生产环境系统逐维度对比及演进建议 |
 
 外部参考：

@@ -42,7 +42,7 @@
 mvn -B -q -DskipTests install
 ```
 
-这一步是必须的：`simulators` 依赖其他 13 个模块的构建产物。若跳过 `install` 直接在 `simulators` 里 `exec:java`，会因解析不到同版本 SNAPSHOT 依赖而失败。
+这一步是必须的：`simulators` 依赖其他 14 个模块的构建产物。若跳过 `install` 直接在 `simulators` 里 `exec:java`，会因解析不到同版本 SNAPSHOT 依赖而失败。
 
 > 注意：`DemoApplication` 的类注释里写的 `mvn -q -pl simulators -am exec:java` **实际会失败**。加 `-am` 后 `exec:java` 会在父 POM 和其他模块上各执行一次，报
 > `An exception occurred while executing the Java class. com.banking.clearing.simulator.DemoApplication`。
@@ -80,6 +80,9 @@ mvn -B -q -pl simulators exec:java "-Dclearing.config=D:/clearing/config/clearin
 键缺失或金额/整数格式非法时启动即抛 `ConfigurationException`，异常信息包含键名与配置来源，不会静默回退到默认值。
 完整键表见[详细设计](detailed-design.md)第 14 节。
 
+> 仓库中的 `data/clearing.db` 已包含一次完整演示数据。直接重跑会因账户号/交易号已存在而按幂等规则拒绝，
+> 请加 `-Ddb.recreate=true` 清库重来，或用 `-Ddb.path=data/other.db` 另起一库。
+
 ---
 
 ## 3. 启动方式
@@ -88,7 +91,7 @@ mvn -B -q -pl simulators exec:java "-Dclearing.config=D:/clearing/config/clearin
 
 ```bash
 mvn -B -q -DskipTests install
-mvn -B -q -pl simulators exec:java
+mvn -B -q -pl simulators exec:java -Ddb.recreate=true
 ```
 
 `simulators/pom.xml` 已把 `exec-maven-plugin` 的 `mainClass` 配置为 `com.banking.clearing.simulator.DemoApplication`，所以不需要再写 `-Dexec.mainClass`。
@@ -104,7 +107,7 @@ mvn -B -q -pl simulators exec:java
 ```powershell
 mvn -B -q -pl simulators dependency:build-classpath "-Dmdep.outputFile=cp.txt"
 $cp = (Get-Content cp.txt -Raw).Trim() + ";simulators\target\classes"
-java -cp "$cp" com.banking.clearing.simulator.DemoApplication
+java -Ddb.recreate=true -cp "$cp" com.banking.clearing.simulator.DemoApplication
 ```
 
 ```cmd
@@ -152,10 +155,10 @@ mvn -B -pl clearing-engine -am test
 - 目录覆盖：`-Dlog.dir=D:/clearing-logs`
 - 行格式：`%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%t] %c{1} [%X{traceId}] - %msg%n`
 
-运行命令（日志文件自动生成，不需要重定向）：
+运行命令（日志文件自动生成，不需要重定向；仓库库已有数据，加 `-Ddb.recreate=true`）：
 
 ```bash
-mvn -B -q -pl simulators exec:java
+mvn -B -q -pl simulators exec:java -Ddb.recreate=true
 ```
 
 ```powershell
@@ -469,4 +472,5 @@ public final class ClearingHttpServer {
 该代码不引入任何新依赖：`com.sun.net.httpserver` 属于 JDK 模块 `jdk.httpserver`，`log4j-api` / `log4j-core` 已在 `simulators/pom.xml` 中声明；日志同样受 `log4j2.xml` 的滚动与清理策略约束。`traceId` 取请求的 `batchId`，便于按批次检索整条清分链路。
 
 > 为突出 HTTP 装配，示例里 3 笔指令仍内联；正式接入时应像 `DemoApplication` 一样从 `clearing.properties` 读取（`demo.instruction.*` 或独立业务配置），不要把报文数据写进 Controller。
+
 

@@ -36,8 +36,9 @@ mvn -B verify
 mvn -B test
 
 # 运行演示场景（清分、行内、跨行 RTGS）
+# 仓库里的 data/clearing.db 已含一次演示数据，用 -Ddb.recreate=true 清库重来
 mvn -B -q -pl simulators -am install -DskipTests
-mvn -B -q -pl simulators exec:java
+mvn -B -q -pl simulators exec:java -Ddb.recreate=true
 ```
 
 演示程序会输出行内转账、支行往来头寸、跨行 RTGS 结算、9 笔支付轧差为 2 笔划拨等结果；
@@ -46,8 +47,9 @@ mvn -B -q -pl simulators exec:java
 机构、支行、账户、金额与清分指令来自
 [`clearing.properties`](platform-common/src/main/resources/clearing.properties)，
 可用 `-Dclearing.config=<文件路径>` 覆盖。
-演示产生的账务、清算账户与清分结果默认写入 SQLite 文件 `data/clearing.db`（随仓库跟踪）；
-需要重新跑一轮时加 `-Ddb.recreate=true`，否则会因账户号/交易号已存在而按幂等规则拒绝。
+演示产生的账务、清算账户与清分结果默认写入 SQLite 文件 `data/clearing.db`（随仓库跟踪，
+仓库里这份是完成一次演示后的数据快照）；需要重新跑一轮时加 `-Ddb.recreate=true`，
+否则会因账户号/交易号已存在而按幂等规则拒绝。
 
 ---
 
@@ -190,6 +192,11 @@ clearing-engine + settlement-account + platform-common
 | [测试说明](docs/testing.md) | 测试分层、覆盖范围、运行方式与扩展建议 |
 | [启动与清分验证](docs/run-and-verify-clearing.md) | 可启动入口、Log4j2 日志滚动、HTTP 触发与清分日志核对 |
 | [演示日志解读](docs/demo-log-explained.md) | 一次完整演示日志的逐行含义、字段格式与账务核对 |
+| [术语：BIN](docs/glossary-bin.md) | 发卡行识别码、最长前缀匹配与卡交易路由 |
+| [术语：联行号](docs/glossary-cnaps.md) | CNAPS 12 位行号结构与网点定位 |
+| [术语：机构代码](docs/glossary-bank-code.md) | 内部 ID、行别代码、SWIFT BIC 的边界 |
+| [术语：账户余额](docs/glossary-account-balance.md) | 借贷方向、账面余额与可用余额 |
+| [术语：清算安排](docs/glossary-clearing-arrangement.md) | 清算与结算、RTGS/DNS、轧差与流动性 |
 | [功能清单与生产环境差异](docs/feature-list-and-production-gap.md) | 仓库功能边界，与工行生产环境逐维度对比与演进建议 |
 
 ---
@@ -216,3 +223,4 @@ mvn -B -ntp verify
 本项目中的银行机构、BIN、CNAPS 行号、SWIFT BIC、账户余额、清算规则与会计处理均为
 教学演示用途，不代表任何真实机构或真实支付系统。真实银行核心系统还需满足监管合规、
 信息安全、灾备、审计、反洗钱、限额、切日、冲正、差错处理等大量工程与合规要求。
+
